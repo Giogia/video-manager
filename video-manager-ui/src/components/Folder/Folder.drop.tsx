@@ -27,7 +27,7 @@ export const FolderWithDrop = ({ action, ...props }: FolderProps & WithDropProps
       collect: monitor => ({
          isOver: !!monitor.isOver()
       })
-   }))
+   }), [action, name])
 
    return (
       <Box ref={drop}>

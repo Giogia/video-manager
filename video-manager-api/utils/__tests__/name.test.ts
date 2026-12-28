@@ -59,6 +59,11 @@ describe("Name utils", () => {
          expect(startsWith("New Folder 1")).toEqual(/^New Folder 1/)
       })
 
+      test("escapes regex metacharacters", () => {
+         expect(startsWith("Folder (1)")).toEqual(/^Folder \(1\)/)
+         expect(startsWith("a+b.c*")).toEqual(/^a\+b\.c\*/)
+      })
+
       test("return correct regex with root", () => {
          expect(startsWith("")).toEqual(/^/)
       })

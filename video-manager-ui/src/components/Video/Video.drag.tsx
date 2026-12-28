@@ -20,7 +20,7 @@ export const VideoWithDrag = ({ ...props }: VideoProps) => {
       collect: monitor => ({ 
          isDragging: !!monitor.isDragging() 
       })
-   }))
+   }), [name])
 
    const { display: preview } = usePreview()
 

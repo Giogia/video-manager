@@ -1,13 +1,16 @@
+import { randomUUID } from "crypto"
 import { GraphQLError } from "graphql"
 import { YogaInitialContext } from "graphql-yoga"
 import { Arg, Ctx, Mutation, Resolver } from "type-graphql"
 
 import { Directory } from "../schema/directory"
+import { NodeModel } from "../schema/node"
 import { Video, VideoInput } from "../schema/video"
+import { cleanupExpiredDemoData } from "../utils/demo"
 import { composeDirectory } from "../utils/directory"
 import { addNode, editNode, findNode, removeNode } from "../utils/node"
 import { combinePath, isRoot } from "../utils/path"
-import { removeFile, uploadFile } from "../utils/file"
+import { getTotalStorageBytes, removeFile, uploadFile } from "../utils/file"
 
 @Resolver(() => Video)
 export class VideoResolver {
@@ -40,17 +43,37 @@ export class VideoResolver {
 
          const { filename, createReadStream, mimetype } = await video
 
-         const id = Date.now().toString()
+         if (!mimetype?.startsWith("video/")) {
+            throw new GraphQLError("Unsupported file type. Only video files are allowed.")
+         }
+
+         const existing = await NodeModel.findOne({ parent: parentNode.id!, name: filename })
+
+         if (existing) {
+            throw new GraphQLError(`Video ${filename} already exists.`)
+         }
+
+         const maxStorageBytes = Number(process.env.MAX_STORAGE_MB || 300) * 1024 * 1024
+
+         if (await getTotalStorageBytes() >= maxStorageBytes) {
+            await cleanupExpiredDemoData(true)
+
+            if (await getTotalStorageBytes() >= maxStorageBytes) {
+               throw new GraphQLError("Demo storage limit reached. Please delete a video or try again shortly.")
+            }
+         }
+
+         const id = randomUUID()
 
          const readStream = createReadStream()
          const uploadStream = uploadFile(id, { contentType: mimetype })
 
-         await new Promise(resolve => readStream.pipe(uploadStream)
-            .on("close", resolve)
-            .on("error", () => {
-               throw new GraphQLError("Cannot save uploaded video.")
-            })
-         )
+         await new Promise<void>((resolve, reject) => {
+            readStream.on("error", () => reject(new GraphQLError("Cannot save uploaded video.")))
+            uploadStream.on("error", () => reject(new GraphQLError("Cannot save uploaded video.")))
+            uploadStream.on("finish", () => resolve())
+            readStream.pipe(uploadStream)
+         })
 
          const node = await addNode({
             parent: parentNode.id!,
@@ -58,7 +81,8 @@ export class VideoResolver {
             data: id
          })
 
-         await node.save().catch(() => {
+         await node.save().catch(async () => {
+            await removeFile(id).catch(() => undefined)
             throw new GraphQLError(`Video ${filename} already exists.`)
          })
       }

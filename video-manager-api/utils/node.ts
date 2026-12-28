@@ -1,22 +1,27 @@
+import { randomUUID } from "crypto"
+import { sep } from "path"
 import { PipelineStage } from "mongoose"
 
 import { Node, NodeInput, NodeModel, NodeUpdate } from "../schema/node"
-import { destructurePath, isRoot } from "./path"
+import { isRoot } from "./path"
 
 /**
  * Adds a new node with the specified name, parent, and data.
  * @param name - The name of the node.
  * @param parent - The parent of the node.
  * @param data - The data associated with the node.
+ * @param seeded - Whether the node is a seeded demo entry.
  * @returns A Promise that resolves to the newly created node.
  */
-export async function addNode({ name, parent, data }: NodeInput) {
+export async function addNode({ name, parent, data, seeded }: NodeInput) {
 
    return new NodeModel({
-      id: Date.now(),
+      id: randomUUID(),
       name,
       parent,
-      data
+      data,
+      seeded: Boolean(seeded),
+      createdAt: new Date()
    })
 }
 
@@ -28,12 +33,17 @@ export async function addNode({ name, parent, data }: NodeInput) {
  */
 export async function editNode(path: string, update: NodeUpdate) {
 
-   const [directory, parent] = destructurePath(path)
+   const target = await findNode(path)
+
+   if (!target || !target.id) {
+      return { matchedCount: 0, modifiedCount: 0 }
+   }
 
    return NodeModel.updateOne(
       {
-         name: directory,
-         parent: await findInParents(parent)
+         id: target.id,
+         parent: target.parent,
+         name: target.name
       },
       update
    )
@@ -60,38 +70,43 @@ export async function removeNode(parent: string) {
 }
 
 /**
- * Finds the parent nodes that match the specified parent name.
- * @param parent - The parent name to search for.
- * @returns A Promise that resolves to an object representing the matching parent nodes.
- */
-export async function findInParents(parent: string) {
-
-   return parent && {
-      $in: await NodeModel.distinct("id", {
-         name: parent
-      })
-   }
-}
-
-/**
- * Finds a node identified by the specified path.
+ * Finds a node identified by the specified path by walking segments from root.
  * @param path - The path of the node to find.
  * @returns A Promise that resolves to the found node or null if not found.
  */
 export async function findNode(path: string): Promise<Node | null> {
 
-   const [directory, parent] = destructurePath(path)
-
    if (isRoot(path)) return {
       id: "",
-      name: directory,
-      parent
+      name: "",
+      parent: ""
    } as Node
 
-   return NodeModel.findOne({
-      name: directory,
-      parent: await findInParents(parent)
-   })
+   const segments = decodeURI(path)
+      .split(sep)
+      .filter(Boolean)
+
+   if (segments.length === 0) return {
+      id: "",
+      name: "",
+      parent: ""
+   } as Node
+
+   let currentParent = ""
+   let currentNode: Node | null = null
+
+   for (const segment of segments) {
+      currentNode = await NodeModel.findOne({
+         name: segment,
+         parent: currentParent
+      })
+
+      if (!currentNode) return null
+
+      currentParent = currentNode.id
+   }
+
+   return currentNode
 }
 
 /**
@@ -101,12 +116,32 @@ export async function findNode(path: string): Promise<Node | null> {
  */
 export async function findNodes({ path, ...node }: Record<string, string | { $regex: RegExp }>): Promise<Node[]> {
 
-   const [parent] = destructurePath(path as string)
+   const parentNode = await findNode(path as string)
+
+   if (!parentNode) return []
 
    return NodeModel.find({
       ...node,
-      parent: await findInParents(parent)
+      parent: parentNode.id
    })
+}
+
+/**
+ * Checks whether `candidateId` is the same node as `ancestorId` or one of its descendants.
+ * @param ancestorId - The potential ancestor node ID.
+ * @param candidateId - The candidate node ID to check.
+ * @returns True if `candidateId` equals `ancestorId` or lies within its subtree.
+ */
+export async function isDescendant(ancestorId: string, candidateId: string): Promise<boolean> {
+
+   if (!ancestorId) return false
+   if (ancestorId === candidateId) return true
+
+   const childrenNodes = await findChildren(ancestorId)
+
+   return childrenNodes.some(({ id, children = [] }) => (
+      id === candidateId || children.some(child => child.id === candidateId)
+   ))
 }
 
 /**

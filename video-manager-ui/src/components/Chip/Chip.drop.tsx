@@ -28,7 +28,7 @@ export const ChipWithDrop = ({ action, ...props }: ChipProps & WithErrorProps & 
          isDragging: DRAGGABLES.includes(monitor.getItemType() as string),
          isOver: !!monitor.isOver()
       })
-   }))
+   }), [action])
 
    return (
       <Box ref={drop}>

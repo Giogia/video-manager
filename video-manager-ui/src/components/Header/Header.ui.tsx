@@ -34,7 +34,7 @@ export const Header = ({ name, theme, handleTheme }: HeaderProps) => (
          gap={2}
       >
          <img
-            src="logo.svg"
+            src="/logo.svg"
             alt="logo"
             height={24}
          />

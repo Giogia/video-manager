@@ -83,7 +83,7 @@ export const Explorer = ({ content, path, loading, error }: ExplorerProps) => (
                spacing={4}
             >
                {content.map((item, i) =>
-                  <Grid item key={i} xs={1}>
+                  <Grid item key={React.isValidElement(item) && item.key !== null ? item.key : i} xs={1}>
                      {item}
                   </Grid>
                )}

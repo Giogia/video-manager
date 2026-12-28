@@ -1,4 +1,4 @@
-import React, { useState, Fragment } from 'react'
+import React, { useEffect, useState, Fragment } from 'react'
 import MuiButton from '@mui/material/Button'
 import CardMedia from '@mui/material/CardMedia'
 import Grid from '@mui/material/Grid'
@@ -34,6 +34,19 @@ export const Video = ({ name, source, size, loading }: VideoProps) => {
 
    const [fullscreen, setFullscreen] = useState(false)
 
+   useEffect(() => {
+      if (!fullscreen) return
+
+      const handleKeyDown = (event: KeyboardEvent) => {
+         if (event.key === 'Escape') {
+            setFullscreen(false)
+         }
+      }
+
+      window.addEventListener('keydown', handleKeyDown)
+      return () => window.removeEventListener('keydown', handleKeyDown)
+   }, [fullscreen])
+
    const Wrapper = fullscreen ? Fragment : MuiButton
 
    return (
@@ -63,12 +76,14 @@ export const Video = ({ name, source, size, loading }: VideoProps) => {
                   <CardMedia
                      component='video'
                      controls={fullscreen}
+                     preload='metadata'
                      src={source}
                      role='video'
-                     onClick={() =>
-                        setTimeout(() =>
-                           setFullscreen(true), 250)
-                     }
+                     onClick={() => {
+                        if (!fullscreen) {
+                           setTimeout(() => setFullscreen(true), 250)
+                        }
+                     }}
                      sx={{
                         borderRadius: 0.5,
                         backgroundColor: 'black',

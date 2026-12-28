@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<db6fd283b1638aee1b52dca02ccaa45e>>
+ * @generated SignedSource<<3a14fe8499e75c95313d4e70449bfc5d>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -195,12 +195,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c604c33565de2b904f062ef05345b765",
+    "cacheID": "a76d80851a6f9e92a9a5749aeb279121",
     "id": null,
     "metadata": {},
     "name": "ButtonUploadVideoMutation",
     "operationKind": "mutation",
-    "text": "mutation ButtonUploadVideoMutation(\n  $path: String!\n  $video: Upload!\n) {\n  uploadVideo(input: {path: $path, video: $video}) {\n    ...Explorer_directory\n  }\n}\n\nfragment Explorer_directory on Directory {\n  id\n  children {\n    __typename\n    ...VideoFragment\n    ...Folder\n  }\n}\n\nfragment Folder on Directory {\n  id\n  name\n  children {\n    __typename\n    ... on Directory {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment VideoFragment on Video {\n  id\n  name\n  url\n  size\n}\n"
+    "text": "mutation ButtonUploadVideoMutation(\n  $path: String!\n  $video: Upload!\n) {\n  uploadVideo(input: {path: $path, video: $video}) {\n    ...Explorer_directory\n  }\n}\n\nfragment Explorer_directory on Directory {\n  id\n  children {\n    __typename\n    ... on Video {\n      id\n    }\n    ... on Directory {\n      id\n    }\n    ...VideoFragment\n    ...Folder\n  }\n}\n\nfragment Folder on Directory {\n  id\n  name\n  children {\n    __typename\n    ... on Directory {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment VideoFragment on Video {\n  id\n  name\n  url\n  size\n}\n"
   }
 };
 })();

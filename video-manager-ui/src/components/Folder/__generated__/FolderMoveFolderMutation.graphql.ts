@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<e690ef10a31e8b6b72c1748bfaa7668c>>
+ * @generated SignedSource<<ec042f753c0c8dc6ab50e8594d4725e8>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -212,12 +212,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "c4c2e8211a3fd4c8acc213bb8d7bbd0a",
+    "cacheID": "e36c57c01d3941cd4b7840936628f654",
     "id": null,
     "metadata": {},
     "name": "FolderMoveFolderMutation",
     "operationKind": "mutation",
-    "text": "mutation FolderMoveFolderMutation(\n  $path: String!\n  $name: String!\n  $newPath: String!\n) {\n  moveDirectory(input: {path: $path, name: $name}, path: $newPath) {\n    ...Explorer_directory\n  }\n}\n\nfragment Explorer_directory on Directory {\n  id\n  children {\n    __typename\n    ...VideoFragment\n    ...Folder\n  }\n}\n\nfragment Folder on Directory {\n  id\n  name\n  children {\n    __typename\n    ... on Directory {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment VideoFragment on Video {\n  id\n  name\n  url\n  size\n}\n"
+    "text": "mutation FolderMoveFolderMutation(\n  $path: String!\n  $name: String!\n  $newPath: String!\n) {\n  moveDirectory(input: {path: $path, name: $name}, path: $newPath) {\n    ...Explorer_directory\n  }\n}\n\nfragment Explorer_directory on Directory {\n  id\n  children {\n    __typename\n    ... on Video {\n      id\n    }\n    ... on Directory {\n      id\n    }\n    ...VideoFragment\n    ...Folder\n  }\n}\n\nfragment Folder on Directory {\n  id\n  name\n  children {\n    __typename\n    ... on Directory {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment VideoFragment on Video {\n  id\n  name\n  url\n  size\n}\n"
   }
 };
 })();

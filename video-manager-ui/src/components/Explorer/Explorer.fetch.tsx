@@ -29,6 +29,12 @@ const fragment = (
         id
         children{
             __typename
+            ... on Video {
+                id
+            }
+            ... on Directory {
+                id
+            }
             ...VideoFragment
             ...Folder
         }
@@ -58,16 +64,18 @@ export const ExplorerWithFetch = ({ queryRef }: WithFetchProps) => {
          path={pathname}
          content={
             children.map((child, i) => {
+               const childKey = child.id ?? i
+
                return (
                   child.__typename === 'Video' ?
                      <VideoWithFetch
                         fragmentRef={child}
-                        key={i}
+                        key={childKey}
                      /> :
                      child.__typename === 'Directory' ?
                         <FolderWithFetch
                            fragmentRef={child}
-                           key={i}
+                           key={childKey}
                         /> :
                         null
                )

@@ -594,6 +594,67 @@ describe("Resolvers", () => {
 
          expect(errors).toEqual([new GraphQLError("Cannot move directory /Parent/Dir. \n\n Directory already exists.")])
       })
+
+      it("returns error when moving directory into itself or a descendant", async () => {
+
+         await addNode(parentNode)
+         await addNode(node)
+         await addNode(childNode)
+
+         const moveIntoDescendantMutation = `#graphql
+                mutation {
+                    moveDirectory(input: {path: "/", name: "Parent"}, path: "/Parent/Dir") {
+                        name
+                    }
+                }
+            `
+
+         const { errors } = await graphql(schema, moveIntoDescendantMutation)
+
+         expect(errors).toEqual([new GraphQLError("Cannot move directory /Parent. \n\n Cannot move directory into itself or a subdirectory.")])
+      })
+
+      it("resolves identically named folders under different parents independently", async () => {
+
+         await addNode(parentNode)
+         await addNode(newParentNode)
+         await addNode({ id: "2", name: "Dir", parent: "Parent" })
+         await addNode({ id: "6", name: "Dir", parent: "New Parent" })
+
+         const renameMutation = `#graphql
+                mutation {
+                    renameDirectory(input: {path: "/Parent", name: "Dir"}, name: "Renamed") {
+                        name
+                        children {
+                            ... on Directory {
+                                name
+                            }
+                        }
+                    }
+                }
+            `
+
+         const getOtherQuery = `#graphql
+                query {
+                    getDirectory(input: {path: "/New Parent", name: "Dir"}) {
+                        name
+                    }
+                }
+            `
+
+         const { data: renameData } = await graphql(schema, renameMutation)
+         const { data: otherData } = await graphql(schema, getOtherQuery)
+
+         expect(renameData).toEqual({
+            renameDirectory: {
+               name: "Parent",
+               children: [{ name: "Renamed" }]
+            }
+         })
+         expect(otherData).toEqual({
+            getDirectory: { name: "Dir" }
+         })
+      })
    })
 
    describe("renameDirectory", () => {

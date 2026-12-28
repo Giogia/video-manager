@@ -12,7 +12,7 @@ export interface AppProps {
    /**
     * explorer fragment reference
     */
-   explorerQueryRef: PreloadedQuery<ExplorerQuery>
+   explorerQueryRef?: PreloadedQuery<ExplorerQuery> | null
 }
 
 export const App = ({ explorerQueryRef }: AppProps) => {

@@ -6,7 +6,7 @@ import { Arg, Ctx, Mutation, Query, Resolver } from "type-graphql"
 import { Directory, DirectoryInput } from "../schema/directory"
 import { composeDirectory } from "../utils/directory"
 import { firstMissingName, startsWith } from "../utils/name"
-import { addNode, findNode, findNodes, editNode, removeNode } from "../utils/node"
+import { addNode, findNode, findNodes, editNode, removeNode, isDescendant } from "../utils/node"
 import { combinePath, isRoot } from "../utils/path"
 import { removeFiles } from "../utils/file"
 
@@ -129,6 +129,14 @@ export class DirectoryResolver {
          const newParentNode = await findNode(newPath)
 
          if (!newParentNode) throw new GraphQLError(`Directory ${decodeURI(newPath)} does not exist.`)
+
+         const movingNode = await findNode(directoryPath)
+
+         if (!movingNode) throw new GraphQLError("Directory does not exist.")
+
+         if (await isDescendant(movingNode.id, newParentNode.id)) {
+            throw new GraphQLError("Cannot move directory into itself or a subdirectory.")
+         }
 
          const update = {
             parent: newParentNode.id!

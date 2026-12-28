@@ -29,7 +29,7 @@ export const LinkWithDrop = ({ action, ...props }: LinkProps & WithErrorProps & 
       collect: monitor => ({
          isOver: !!monitor.isOver()
       })
-   }))
+   }), [action, href])
 
    return (
       <Box
