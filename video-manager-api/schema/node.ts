@@ -56,6 +56,18 @@ export class Node {
     */
    @prop()
    children?: Node[]
+
+   /**
+    * Whether the node was seeded automatically for the live demo.
+    */
+   @prop()
+   seeded?: boolean
+
+   /**
+    * Timestamp when the node was created.
+    */
+   @prop()
+   createdAt?: Date
 }
 
 export class NodeInput implements Pick<Node, "name" | "parent"> {
@@ -73,6 +85,11 @@ export class NodeInput implements Pick<Node, "name" | "parent"> {
     * The indentifier of the data node.
     */
    data?: string
+
+   /**
+    * Whether the node is a seeded demo item.
+    */
+   seeded?: boolean
 }
 
 export class NodeUpdate implements Partial<NodeInput> {

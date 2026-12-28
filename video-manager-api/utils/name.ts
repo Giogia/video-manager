@@ -47,5 +47,6 @@ export function firstMissingName(name: string, names: string[]): string {
  * @returns A regular expression that matches strings starting with the specified name.
  */
 export function startsWith(name: string): RegExp {
-   return new RegExp(`^${name}`)
+   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+   return new RegExp(`^${escaped}`)
 }

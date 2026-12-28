@@ -14,13 +14,17 @@
         // TypeGraphQL
         "emitDecoratorMetadata": true,
         "experimentalDecorators": true,
+        "skipLibCheck": true
     },
     "ts-node": {
         "esm": true,
         "experimentalSpecifierResolution": "node"
     },
     "include": [
-        "/**/*.ts"
+        "src/**/*.ts",
+        "resolvers/**/*.ts",
+        "schema/**/*.ts",
+        "utils/**/*.ts"
     ],
     "exclude": [
         "node_modules"

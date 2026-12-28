@@ -9,6 +9,7 @@ import { ButtonUploadVideoMutation } from './__generated__/ButtonUploadVideoMuta
 import { Button } from '.'
 import { ButtonProps } from './Button.ui'
 import { UploadButton } from './Button.upload'
+import { composeError } from '../../utils/error'
 
 const NEW_FOLDER = 'New Folder'
 
@@ -75,6 +76,7 @@ export const UploadVideoButton = ({ ...props }: Partial<ButtonProps>) => {
          error={error}
          icon='upload-video'
          loading={isMutationInFlight}
+         onValidationError={message => setError(composeError(message))}
          action={(video) => commitMutation({
             uploadables: { video },
             variables: {

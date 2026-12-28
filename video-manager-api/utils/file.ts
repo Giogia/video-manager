@@ -1,4 +1,5 @@
 import { GridFSBucketReadStreamOptions, GridFSBucketWriteStreamOptions, GridFSFile } from "mongodb"
+import mongoose from "mongoose"
 
 import { Node } from "../schema/node"
 import { loadBucket } from "./database"
@@ -58,6 +59,10 @@ export async function removeFile(id: string) {
 
    const { _id } = await findFile(id)
 
+   if (!_id) {
+      throw new Error("File not found.")
+   }
+
    return loadBucket()
       .delete(_id)
 }
@@ -103,4 +108,19 @@ export function getFileSize(files: GridFSFile[], id: string): number {
    return files
       .find(({ filename }) => filename === id)
       ?.length || 0
+}
+
+/**
+ * Calculates total bytes currently stored in the GridFS uploads bucket.
+ * @returns Total file size in bytes.
+ */
+export async function getTotalStorageBytes(): Promise<number> {
+   const result = await mongoose.connection.db
+      .collection("uploads.files")
+      .aggregate<{ total: number }>([
+         { $group: { _id: null, total: { $sum: "$length" } } }
+      ])
+      .toArray()
+
+   return result[0]?.total || 0
 }

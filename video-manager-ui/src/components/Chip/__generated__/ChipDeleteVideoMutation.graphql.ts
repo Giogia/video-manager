@@ -1,5 +1,5 @@
 /**
- * @generated SignedSource<<ebd74d24b23c2ae4c8514b94d4ff1707>>
+ * @generated SignedSource<<a84a396532ebd42de36c1028e811a9f7>>
  * @lightSyntaxTransform
  * @nogrep
  */
@@ -199,12 +199,12 @@ return {
     ]
   },
   "params": {
-    "cacheID": "766cb957dbdfa0ceccf0ea080d171da5",
+    "cacheID": "3567f5d93ff7c4f6426ae38ad0df2ba0",
     "id": null,
     "metadata": {},
     "name": "ChipDeleteVideoMutation",
     "operationKind": "mutation",
-    "text": "mutation ChipDeleteVideoMutation(\n  $path: String!\n  $name: String!\n) {\n  removeVideo(input: {path: $path, name: $name}) {\n    ...Explorer_directory\n  }\n}\n\nfragment Explorer_directory on Directory {\n  id\n  children {\n    __typename\n    ...VideoFragment\n    ...Folder\n  }\n}\n\nfragment Folder on Directory {\n  id\n  name\n  children {\n    __typename\n    ... on Directory {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment VideoFragment on Video {\n  id\n  name\n  url\n  size\n}\n"
+    "text": "mutation ChipDeleteVideoMutation(\n  $path: String!\n  $name: String!\n) {\n  removeVideo(input: {path: $path, name: $name}) {\n    ...Explorer_directory\n  }\n}\n\nfragment Explorer_directory on Directory {\n  id\n  children {\n    __typename\n    ... on Video {\n      id\n    }\n    ... on Directory {\n      id\n    }\n    ...VideoFragment\n    ...Folder\n  }\n}\n\nfragment Folder on Directory {\n  id\n  name\n  children {\n    __typename\n    ... on Directory {\n      id\n    }\n    ... on Video {\n      id\n    }\n  }\n}\n\nfragment VideoFragment on Video {\n  id\n  name\n  url\n  size\n}\n"
   }
 };
 })();

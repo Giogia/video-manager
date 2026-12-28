@@ -6,8 +6,11 @@
   "main": "index.js",
   "scripts": {
     "start": "nodemon --exec ts-node -r dotenv/config src/index.ts",
-    "lint": "npx eslint '**/*.ts' --fix --ignore-pattern node_modules/",
-    "test": "NODE_OPTIONS='--experimental-vm-modules --no-warnings' jest --watchAll"
+    "build": "tsc -p tsconfig.build.json && node scripts/fix-esm-imports.mjs",
+    "start:prod": "node dist/src/index.js",
+    "lint": "npx eslint '**/*.ts' --fix --ignore-pattern node_modules/ --ignore-pattern dist/",
+    "test": "NODE_OPTIONS='--experimental-vm-modules --no-warnings' jest --watchAll",
+    "test:ci": "NODE_OPTIONS='--experimental-vm-modules --no-warnings' jest --runInBand"
   },
   "dependencies": {
     "@typegoose/typegoose": "^9.13.1",

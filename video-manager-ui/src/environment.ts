@@ -1,7 +1,8 @@
-import env from 'react-dotenv'
 import { Variables } from 'react-relay'
 import { CacheConfig, GraphQLResponse, ObservableFromValue, RequestParameters, UploadableMap } from 'relay-runtime'
 import { Environment, Network, RecordSource, Store } from 'relay-runtime'
+
+import { SERVER_URL } from './utils/config'
 
 /**
  * The store instance for managing the application's data.
@@ -52,7 +53,7 @@ const network = Network.create((
    }
 
    return fetch(
-      `${env.SERVER_URL}/graphql`,
+      `${SERVER_URL}/graphql`,
       {
          method: 'POST',
          headers: {
@@ -63,7 +64,16 @@ const network = Network.create((
          },
          body
       }
-   ).then(response => response.json())
+   ).then(async response => {
+      const data = await response.json().catch(() => null)
+
+      if (!response.ok) {
+         if (data?.errors?.length) return data
+         throw new Error(`Server error (${response.status})`)
+      }
+
+      return data
+   })
 })
 
 /**

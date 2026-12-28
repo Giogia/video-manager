@@ -1,11 +1,11 @@
 import React from 'react'
-import env from 'react-dotenv'
 import { graphql } from 'babel-plugin-relay/macro'
 import { useFragment } from 'react-relay'
 
 import { VideoFragment$key } from './__generated__/VideoFragment.graphql'
 
 import { VideoWithDrag } from './Video.drag'
+import { SERVER_URL } from '../../utils/config'
 
 export interface WithFetchProps {
    /**
@@ -38,7 +38,7 @@ export const VideoWithFetch = ({ fragmentRef }: WithFetchProps) => {
       <VideoWithDrag
          key={id}
          name={name}
-         source={env.SERVER_URL + url}
+         source={SERVER_URL + url}
          size={size}
       />
    )

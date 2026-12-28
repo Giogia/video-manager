@@ -182,3 +182,62 @@ mongodb://localhost:27017
 ```
 
 <br/>
+
+## Live Demo Deployment ($0 Free Tier)
+
+This project can be deployed completely free with **no credit card required** while keeping the existing tech stack intact:
+
+| Layer | Recommended Service | Free Tier Limits |
+| --- | --- | --- |
+| **Frontend** (`video-manager-ui`) | [Vercel Hobby](https://vercel.com/) | $0, no card, 100 GB/mo bandwidth, SPA rewrites via `video-manager-ui/vercel.json` |
+| **Backend** (`video-manager-api`) | [Render Free Web Service](https://render.com/) | $0, no card (pauses at limit instead of billing), 512 MB RAM, sleeps after 15 min idle (~50s cold start), 5 GB/mo egress |
+| **Database + GridFS** | [MongoDB Atlas Free M0](https://www.mongodb.com/atlas) | $0 forever, no card, 512 MB storage, auto-pauses only after 30 days of zero connections |
+
+### 1. Database — MongoDB Atlas Free M0
+1. Create a free **M0** cluster at [cloud.mongodb.com](https://cloud.mongodb.com/).
+2. Create a database user and add `0.0.0.0/0` under **Network Access** (Render free services use dynamic outbound IPs).
+3. Copy your connection string (`mongodb+srv://...`).
+
+### 2. Backend — Render Blueprint (Recommended)
+1. In [render.com](https://render.com/), choose **New → Blueprint** and connect this repository. It reads [`render.yaml`](./render.yaml) automatically.
+2. Fill in the two unsynced environment variables:
+   - `MONGO_DB_URL`: your MongoDB Atlas `mongodb+srv://...` URI.
+   - `CLIENT_URL`: your Vercel frontend URL (you can set this once step 3 finishes; comma-separated origins are supported).
+3. Deploy and note the backend URL (e.g. `https://video-manager-api.onrender.com`).
+
+#### Alternative: GCP Cloud Run
+The same multi-stage [`video-manager-api/Dockerfile`](./video-manager-api/Dockerfile) works directly on Google Cloud Run (faster ~1–3s cold starts; note that standard Always Free requires a billing account, while eligible personal accounts can use Starter Tier):
+
+```bash
+gcloud run deploy video-manager-api \
+  --source video-manager-api \
+  --region europe-west1 \
+  --allow-unauthenticated \
+  --max-instances 1 \
+  --memory 512Mi \
+  --set-env-vars "NODE_ENV=production,MAX_FILE_SIZE_MB=10,MAX_STORAGE_MB=300,DEMO_TTL_MINUTES=90,DEMO_SEED=true,MONGO_DB_URL=<YOUR_ATLAS_URI>,CLIENT_URL=<YOUR_VERCEL_URL>"
+```
+
+### 3. Frontend — Vercel
+1. Import this repository in [vercel.com](https://vercel.com/).
+2. Set **Root Directory** to `video-manager-ui`.
+3. Add the environment variable:
+   - `REACT_APP_SERVER_URL`: your backend URL (without trailing slash).
+4. Optional: set `REACT_APP_MAX_FILE_SIZE_MB` (defaults to `10` MB to match `MAX_FILE_SIZE_MB` on the API).
+5. Deploy, then set `CLIENT_URL` on your backend to the resulting Vercel URL.
+
+### Backend Demo Environment Variables
+
+| Variable | Default (Local) | Demo Value (`render.yaml`) | Purpose |
+| --- | --- | --- | --- |
+| `PORT` | `4000` | *(assigned by host)* | HTTP listen port |
+| `MONGO_DB_URL` | `mongodb://localhost:27017/video-manager` | Atlas `mongodb+srv://...` | MongoDB + GridFS connection URI |
+| `CLIENT_URL` | *(allow `*`)* | `https://<app>.vercel.app` | Allowed CORS origin(s), comma-separated |
+| `MAX_FILE_SIZE_MB` | `25` | `10` | Per-file upload cap enforced by server |
+| `MAX_STORAGE_MB` | `300` | `300` | Total GridFS storage cap protecting Atlas M0 (512 MB) |
+| `DEMO_TTL_MINUTES` | `0` *(disabled)* | `90` | Auto-expire visitor uploads/folders after N minutes |
+| `DEMO_SEED` | `false` | `true` | Auto-seed sample MP4 videos when DB has no seeded items |
+
+### Optional: Prevent MongoDB Atlas Auto-Pause
+Add a repository secret named `API_HEALTH_URL` pointing to `https://<your-backend-url>/healthz`. The included [`.github/workflows/keep-alive.yml`](./.github/workflows/keep-alive.yml) workflow pings it weekly so your free M0 cluster never auto-pauses from inactivity.
+
